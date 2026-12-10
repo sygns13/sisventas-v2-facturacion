@@ -13,7 +13,8 @@ Facturación electrónica SUNAT de la v2 (Go): consumidor de `ComprobanteEmitido
 
 ## Arquitectura
 
-- `docs/normativa.md` (T2): reglas normativas verificadas con fuente oficial, fecha y enlace. Toda regla de plazos, anulación, QR, endpoints, GRE y versiones de XSD/catálogos sale de aquí.
+- `docs/normativa.md` (T2, aprobada el 2026-12-10): reglas normativas verificadas con fuente oficial, fecha y enlace. Toda regla de plazos, anulación, QR, endpoints, GRE y versiones de XSD/catálogos sale de aquí.
+- `docs/fuentes/`: documentos oficiales de SUNAT descargados a mano (`cpe.sunat.gob.pe` bloquea la descarga automática). **Los binarios no se versionan**: solo `fuentes/README.md` (índice con SHA-256). Las reglas de validación (`AjustesValidacionesCPEv*.xlsx`) y las XSL `ValidaExprReg*` son la referencia para los catálogos (T3) y para el UBL (T5). Si se reemplazan por una versión nueva, se actualizan el índice y la normativa §12.
 - Pendiente (design §1): `dominio/`, `ubl/`, `firma/`, `canal/`, `batch/`, `boveda/`, `simulador/` (T3–T9).
 
 ## Reglas de oro
