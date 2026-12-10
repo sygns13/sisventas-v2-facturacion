@@ -384,10 +384,11 @@
   Requisitos: ventas ≤ 1 700 UIT y al menos 70 % de los ingresos de esas actividades. Fuentes: [orientación SUNAT](https://orientacion.sunat.gob.pe/reduccion-del-igv-para-restaurantes-hoteles-y-alojamiento-turisticos-1) (consultada el 2026-12-10) y la [Ley 32219](https://busquedas.elperuano.pe/dispositivo/NL/2357993-3).
 
   Impacto: tasas de IGV como datos con vigencia (`06`, P-IGV-01), y el RC con tasa por línea desde 2027 (P-SUN-37, respondida). Las funciones de restaurante siguen DIFERIDAS.
-- ❌ **Paquete XSD UBL 2.1:** sigue pendiente. `XSL Actualizado al 17112026_2.zip` trae **16 XSL de validación y ningún XSD** (revisado el 2026-12-10). El `SFS_v-2.6.zip` era el facturador SFS.
-  - Opciones para T3/T5: los XSD oficiales de OASIS UBL 2.1 (`Invoice`, `CreditNote`, `DespatchAdvice`) más las extensiones `sac` de SUNAT, o los XSD que trae el SFS (carpeta `sunat_archivos/sfs/XSD`, por verificar).
-  - Para `SummaryDocuments` y `VoidedDocuments` (esquemas propios de SUNAT) hacen falta los XSD de SUNAT.
-  - Mientras tanto, la validación de las XSL oficiales cubre las reglas de negocio de SUNAT.
+- ✅ (conf. 2026-12-10) **Paquete XSD:** `Archivos XSD (1).zip`, descargado por el usuario de `cpe.sunat.gob.pe`, con 101 XSD fechados el 28-02-2022.
+  - Carpeta `2.1/`: UBL 2.1 estándar de OASIS (`maindoc/UBL-Invoice-2.1.xsd`, `UBL-CreditNote-2.1.xsd`, `UBL-DespatchAdvice-2.1.xsd`, `UBL-ApplicationResponse-2.1.xsd` para el CDR, y `common/` con firma y XAdES). En la 2.1, SUNAT no agrega esquemas propios; sus datos van en `ext:UBLExtensions`.
+  - Carpeta `2.0/`: esquemas propios de SUNAT para el RC y la RA (`maindoc/UBLPE-SummaryDocuments-1.0.xsd`, `UBLPE-VoidedDocuments-1.0.xsd`, con `common/UBLPE-SunatAggregateComponents-1.0/1.1.xsd`).
+  - El XSD valida la estructura; las XSL `ValidaExprReg*` (17-11-2026) validan las reglas de negocio. T5 usa ambos.
+  - `XSL Actualizado al 17112026_2.zip` no trae XSD, y el `SFS_v-2.6.zip` era el facturador SFS.
   - El `XSD.ZIP` enlazado desde la orientación (`contenido.app.sunat.gob.pe`) es de **2015** (era UBL 2.0): **no usar**.
 - **Impacto:** T3 carga los catálogos desde el consolidado oficial que descargues (§13) y deja la fuente y la fecha en `catalogos_sunat`. Los cambios de 2027 (01, 10, 11, 51) no afectan los tipos 01/03/07 del alcance.
 
@@ -397,7 +398,7 @@
 - Llegaron: el 5 (manual del programador, may-2021), el RC (guía v2, ene-2018) y las guías XML de factura, boleta y NC, que son la **v1.0 de may-2017** y por eso **no** incluyen la forma de pago de 2021.
 - Segundo lote: **2 (reglas de validación v2026-11-25 y XSL del 17-11-2026) y 3 (Anexo 8 consolidado, dentro de esas reglas)**. La hoja "Comunicación de Baja" de las reglas cubre la estructura de la RA.
 - **Siguen pendientes:**
-  - 1, XSD (ver §12): se pide en T3/T5;
+  - 1, XSD: ✅ recibido el 2026-12-10 (§12);
   - 6, manual GRE: según el usuario (2026-12-10) **no está publicado en `cpe.sunat.gob.pe/guias-y-manuales`**. T9 fija las URLs con el Anexo 13, la guía oficial del token (§7) y una prueba controlada contra SUNAT. Lo que quede sin fuente oficial se marca NO OFICIAL y lo aprueba el usuario.
 
 Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y dejar en `facturacion/docs/fuentes/` (no versionar si pesan mucho; anotar versión y fecha):
@@ -422,7 +423,9 @@ Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y de
 - zona horaria `America/Lima` (confirmada);
 - **R65:** plazo de la baja contado desde la emisión (base `GENERACION`, por ERR-2957);
 - **R66:** `09-ventas` actualizada (`otorgado`, forma de pago y cuotas, `GuiaVentaSolicitada`);
-- **R67:** la tasa del 15 % es norma, no decisión del usuario (P-SUN-37).
+- **R67:** la tasa del 15 % es norma, no decisión del usuario (P-SUN-37);
+- **R68 y R69:** en `09`, `otorgado` lo indica el usuario en el diálogo de anulación (sí por defecto), y la guía de la venta se pide desde el detalle, con el peso bruto ingresado a mano (P-VEN-07 y P-VEN-08);
+- **R70:** el paquete XSD está en `fuentes/` (§12).
 
 - **`requirements.md`:**
   - quitar "PENDIENTE DE VERIFICAR" y citar este documento;

@@ -7,6 +7,7 @@
 | Archivo | SHA-256 (16) | Versión / fecha | Uso |
 |---|---|---|---|
 | `AjustesValidacionesCPEv20261125.xlsx` | `97f399ecc5899716` | **Reglas de validación CPE v2026-11-25**; incluye el Anexo 8 consolidado (hoja "Catálogos"), los códigos de retorno y el control de cambios | Fuente principal para T3 (catálogos), T5 (UBL y forma de pago) y T7 (códigos del CDR) |
+| `Archivos XSD (1).zip` | `5cac9d9353521340` | **Paquete XSD de SUNAT**, 101 XSD del 28-02-2022: `2.1/` (UBL 2.1 de OASIS) y `2.0/` (UBLPE de SUNAT: RC, RA y `SunatAggregateComponents`) | Validación XSD en T5 (factura, boleta, NC y GRE con `2.1/maindoc`) y T8 (RC y RA con `2.0/maindoc`) |
 | `XSL Actualizado al 17112026_2.zip` | `4f47b5a97eaba5f7` | 16 XSL de validación `ValidaExprReg*` (2.0.1 y 1.x), 17-11-2026; **sin XSD** | Validación local en T5 (no reemplaza al XSD) |
 | `Estructuras.xlsx` | `bc4a041dd38f0be3` | Estructuras SEE-SFS (TXT/JSON) más catálogos | No aplica (SFS); sirve de referencia cruzada de catálogos |
 | `SUNAT_CPE_SSPP_TOKEN_Guia_operacion-Servicios (2)_1 (2).xlsx` | `778ec027486a9246` | Guía de los servicios REST de CPE de servicios públicos (token, envío, consulta) | Confirma la API de seguridad OAuth2 (T9, GRE). **Trae credenciales de ejemplo: no copiarlas** |
@@ -31,5 +32,4 @@
 | `04. Resumen Diario - Boleta de Venta Electrónica _ ORIENTACION.html` (+ `_files/`) | `2f71351ab32eafec` | Página de orientación guardada | Ya citada en la normativa §2 |
 
 **Aún faltan** (normativa §13; se piden en la tarea que los necesita):
-- paquete XSD UBL 2.1 (T3/T5). `XSL Actualizado al 17112026_2.zip` solo trae XSL de validación, ningún XSD. Ver normativa §12;
 - Manual de servicios web de la plataforma nueva GRE (T9): no está publicado en `cpe.sunat.gob.pe/guias-y-manuales` (usuario, 2026-12-10).
