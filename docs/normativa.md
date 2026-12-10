@@ -1,6 +1,6 @@
 # Normativa SUNAT verificada — `11-facturacion-sunat` T2
 
-> **Estado:** borrador para revisión del usuario (no aprobado).
+> **Estado:** **aprobado** por el usuario (2026-12-10). §14 aplicado a la spec el mismo día. Después de la aprobación se agregaron confirmaciones (marcadas "conf. 2026-12-10") con las fuentes que el usuario descargó a mano en [`fuentes/`](fuentes/README.md).
 > **Fecha de consulta de todas las fuentes:** 2026-12-10.
 > **Alcance:** cada regla marcada "PENDIENTE DE VERIFICAR" en `.specs/11-facturacion-sunat/requirements.md` (y `tasks.md` T2), los hechos "PENDIENTE DE CONFIRMAR" de ADR-010 y P-SUN-15/20 de `00-evaluacion/sunat.md`.
 > **Sistema de emisión analizado:** SEE – Del contribuyente (RS 097-2012/SUNAT y modificatorias), canal `SUNAT_DIRECTO`. Para `OSE` (RS 117-2017/SUNAT) se indica solo lo que difiere y se verificó.
@@ -28,6 +28,8 @@
 7. **Obligación nueva no contemplada:** poner los CPE a disposición del adquirente **por una página web, con autenticación, durante 1 año** (art. 25 RS 097-2012) (§9).
 8. **El certificado debe contener el RUC del titular** (definición 2.12). H-FAC-01.3 deja de ser condicional (§10).
 9. **Formato del QR y del hash verificados** (Anexo 6). El valor resumen puede ir fuera del QR (§5).
+10. **(conf. 2026-12-10) El validador ya mide la baja desde la emisión.** El validador SUNAT/OSE vigente (reglas de validación v2026-11-25, **ERR-2957**, en uso desde 2021) rechaza una RA, o una línea del RC con estado 3, si entre la **emisión** y la recepción pasaron más de 7 días. Es más estricto que el texto de la RS 114-2019 (que cuenta desde la CDR). La carga de `reglas_anulacion` usa la base `GENERACION` desde ya (§4.6).
+11. **(conf. 2026-12-10) Desde el 01-01-2027 el validador acepta una tasa IGV del 15 %, y el RC lleva el campo "Tasa del IGV"** (control de cambios del 25-11-2026). La ley que lo sustenta **no se verificó** (⚠️). Las tasas deben tratarse como datos, no como constantes (§12, P-SUN-37).
 
 ---
 
@@ -42,7 +44,11 @@
 | Comunicación de baja (RA) | §4 | — | art. 14.1 b) | — |
 | GRE remitente (09) | **Antes del inicio del traslado** y dentro del plazo del 12.1 b) (fecha de emisión o hasta el día calendario siguiente) | No tiene calidad de GRE | RS 097-2012 art. 34 (texto de la RS 000123-2022 art. 5) | 13-07-2022 |
 
-- **Cálculo del plazo:** `plazo_envio = fecha_emision + N días`, hasta el fin de ese día. ⚠️ La norma habla de "día calendario" y no fija zona horaria. **Interpretación propuesta:** hora de Lima (`America/Lima`). La alerta de 24 h del diseño se mantiene.
+- **Cálculo del plazo:** `plazo_envio = fecha_emision + N días`, hasta el fin de ese día. La norma habla de "día calendario" y no fija zona horaria. **Decisión del usuario (2026-12-10):** se calcula en la zona `America/Lima` (UTC−5, sin horario de verano). La alerta de 24 h del diseño se mantiene.
+- ✅ (conf. 2026-12-10) **Cómo lo aplica el validador** (reglas de validación v2026-11-25, `IssueDate`):
+  - factura o nota F fuera de plazo → **ERR-2108** "Presentación fuera de fecha", según el "plazo máximo vigente" (por cambio del 11-10-2024, ya no por parámetro);
+  - boleta o nota B enviada sola con más de 5 días → **ERR-1079** "Solo puede enviar el comprobante en un resumen diario";
+  - RC con más de 7 días → solo **OBS-4443** "informado fuera del plazo" (no se rechaza; sí queda registrado el incumplimiento, art. 21.1 c).
 - **Contingencia (P-SUN-20) — ⚠️ PARCIAL.**
   - La contingencia normativa es **emitir en formato impreso** cuando, por causas no imputables, no se puede emitir electrónicamente (RS 300-2014; no leída; solo extracto de buscador de `cpe.sunat.gob.pe/informacion_general/procedimiento_contingencia`, ❌).
   - **No se encontró norma que prorrogue el plazo de envío si el servicio web de SUNAT no responde.**
@@ -96,7 +102,7 @@
   - i) boleta ya enviada o informada: 7 días desde la CDR (o la CDR-RC) aceptada;
   - ii) boleta no enviada ni informada: 7 días desde su generación.
 - **Plazo desde el 01-01-2027:** 7 días desde la generación, en ambos casos (RS 000048-2026).
-- ⚠️ Los códigos de estado de la línea del RC (adicionar, modificar, anular) están en la guía XML del RC (`cpe.sunat.gob.pe`, bloqueado): se verifican en T8.
+- ✅ (conf. 2026-12-10) Estado de cada línea del RC, en `cac:Status/cbc:ConditionCode`: **1 = Adicionar**, **2 = Modificar**, **3 = Anulado**. "Anulado: aplicable a documentos informados que no ha[n] sido otorgado[s]". Fuente: guía del RC, versión 2, enero 2018 (`fuentes/`).
 
 **4.4 Nota de crédito (art. 22.1; RS 000048-2026 mantiene el contenido):**
 - Se emite "únicamente respecto de la factura electrónica … que cuente con la **CDR respectiva con estado de aceptada** o la **boleta de venta electrónica**, que hayan sido **otorgadas al mismo adquirente**".
@@ -121,7 +127,7 @@
 | 12 | Ajustes afectos al IVAP |
 | 13 | Corrección del monto neto pendiente de pago y/o la(s) fecha(s) de vencimiento del pago único o de las cuotas y/o los montos correspondientes a cada cuota, de ser el caso |
 
-⚠️ El texto extraído del PDF desalinea las columnas código/descripción. El orden 01–13 coincide con el catálogo publicado, pero T3 debe cargarlo desde el archivo oficial (§13). La RS 000048-2026 no modifica el catálogo 09 (modifica el 01, 10, 11 y 51).
+✅ (conf. 2026-12-10) Coincide con la hoja "Catálogos" (Anexo 8 consolidado) de las reglas de validación v2026-11-25. El código 03 trae dos redacciones en la misma celda ("… o atención de reclamo …" y "… y/o código de producto SUNAT"); T3 confirma cuál rige. La RS 000048-2026 no modifica el catálogo 09 (modifica el 01, 10, 11 y 51).
 
 **4.6 Propuesta de filas para `reglas_anulacion`** (datos; la tabla del design §2 necesita la columna nueva `base_computo`):
 
@@ -135,7 +141,12 @@
 | 03 (y 07/08 de boleta) | No otorgada, no enviada ni informada | `RC_ANULADO` | 7 días | `GENERACION` | 2019-07-01 | art. 14.2 b) ii (RS 114-2019) |
 | 03 (y 07/08 de boleta) | No otorgada (cualquier caso) | `RC_ANULADO` | 7 días | `GENERACION` | 2027-01-01 | art. 14.2 b) (RS 000048-2026) |
 | 03 | Otorgada **o** fuera de plazo | `NC` (cat. 09 = 01) | — | — | 2019-07-01 | art. 22.1 |
-| cualquiera | `RECHAZADO` | `NO_APLICA` (Ventas reemite, FAC-R5) | — | — | — | ⚠️ no verificado en la norma: lo rechazado no tiene calidad de CPE (art. 12.2/13), así que no hay numeración válida que dar de baja |
+| 01, 03, 07 | `RECHAZADO` | `NO_APLICA` (Ventas reemite con número nuevo, FAC-R5) | — | — | — | ✅ (conf. 2026-12-10) Manual del programador, may-2021, §4.1: en facturas y notas rechazadas "la numeración se considera ya utilizada, pero la factura o nota electrónica no es válida … tendrá que generar un nuevo documento … y asignar un nuevo número" |
+
+**Regla efectiva para la carga inicial (conf. 2026-12-10).**
+- El validador (ERR-2957; control de cambios del 06-04-2021: "plazo máximo de 7 días contados a partir del día siguiente de la fecha de emisión", también exigido al OSE) rechaza toda baja (RA y línea 3 del RC) pasados **7 días desde la emisión**. Aplica a series que no empiezan con número.
+- Por eso las filas con `base_computo = CDR_ACEPTADA` quedan **documentadas pero no se cargan**. Se carga `GENERACION` con `vigente_desde = 2019-07-01`, que coincide además con la RS 000048-2026 desde 2027.
+- La columna `base_computo` se mantiene para futuros cambios.
 
 **Impacto en la spec:**
 - `AnulacionVentaSolicitada` debe llevar `otorgado: bool` (o `09` lo infiere: boleta con ticket impreso o entregado = otorgada).
@@ -194,7 +205,20 @@
   - `sendSummary` (RC/RA → ticket);
   - `getStatus` (ticket → estado y CDR);
   - `sendPack` (lote de hasta 1 000 XML → ticket; no se usa).
-- **Seguridad** (6.1.2): WS-Security, UsernameToken, "su código de usuario y la Clave SOL" (por práctica, usuario = RUC + usuario SOL; la composición exacta está en el manual del programador, bloqueado ❌).
+- **Seguridad** (6.1.2): WS-Security, UsernameToken, "su código de usuario y la Clave SOL".
+  - ✅ (conf. 2026-12-10, manual del programador, may-2021, §2.2): `Username` = **RUC concatenado con el usuario SOL**; `Password` = clave SOL.
+  - La clave "**debe ser una clave de tipo secundaria**" con el perfil "**Envío de documentos electrónicos - Grandes emisores**".
+- ✅ (conf. 2026-12-10) **`getStatus.statusCode`:** `0` procesó correctamente, `98` en proceso, `99` proceso con errores. El `content` (CDR) solo viene con 0 o 99 (manual §2.5).
+- ✅ (conf. 2026-12-10) **Códigos del CDR y errores** (manual §4.1):
+
+  | Rango | Tipo | Consecuencia |
+  |---|---|---|
+  | 0100–0999 | Excepciones propias de SUNAT | El documento se considera **no informado**: se reintenta |
+  | 1000–1999 | Excepciones de formato o estructura del contribuyente | No informado: se corrige y se reenvía |
+  | 2000–3999 | Rechazo | Factura o NC: número usado e inválido → reemisión. RC y RA: se rechaza todo el documento y se reenvía corregido |
+  | ≥ 4000 | Observaciones | Válido → `OBSERVADO` |
+
+- ✅ (conf. 2026-12-10) La lista oficial "Servicios WEB disponibles" (`cpe.sunat.gob.pe/sites/default/files/2026-05/…`, en `fuentes/`) confirma las cuatro URLs de la tabla y **ya no lista los servicios SOAP de la GRE**.
 - **Ambiente beta:**
   - credenciales públicas publicadas por SUNAT: usuario `{RUC}MODDATOS`, clave `MODDATOS` (no son un secreto);
   - "no es necesario contar con un certificado digital registrado en SUNAT";
@@ -229,7 +253,7 @@
   - Las excepciones del art. 21 del RCP no se revisaron (⚠️).
 
 **URLs e interfaz exactas (❌ NO OFICIAL – confirmar manualmente con el [Manual de servicios web de la plataforma nueva GRE](https://cpe.sunat.gob.pe/sites/default/files/inline-files/Manual_Servicios_GRE%20(1)_0.pdf), bloqueado por HTTP 403):**
-- **Token** (extracto de buscador del manual oficial):
+- **Token** — ⚠️ PARCIAL (conf. 2026-12-10). La URL, el método `POST`, los campos `grant_type=password`, `client_id`, `client_secret`, `username` y `password`, y la respuesta con `expires_in` están confirmados en la guía oficial SUNAT de los servicios REST de CPE de servicios públicos (`SUNAT_CPE_SSPP_TOKEN_Guia_operacion-Servicios.xlsx`, en `fuentes/`). Esa guía usa la **misma API de seguridad**, pero no la GRE: el *scope* y el uso para la GRE siguen sin verificar. Detalle (extracto de buscador del manual oficial):
   - `POST https://api-seguridad.sunat.gob.pe/v1/clientessol/{client_id}/oauth2/token/` con `grant_type=password` y `scope=https://api-cpe.sunat.gob.pe`, más `client_id`, `client_secret`, `username` = RUC + usuario SOL, y `password` = clave SOL;
   - vigencia de 1 hora;
   - `client_id` y `client_secret` se generan una vez en el menú SOL.
@@ -237,6 +261,8 @@
   - `POST https://api-cpe.sunat.gob.pe/v1/contribuyente/gem/comprobantes/{ruc}-{tipo}-{serie}-{numero}` con `archivo.nomArchivo`, `archivo.arcGreZip` (base64) y `archivo.hashZip`;
   - `GET …/comprobantes/envios/{numTicket}`.
 - **Ambiente beta REST de la GRE:** no verificado.
+
+**GRE rechazada (✅ conf. 2026-12-10, manual del programador §4.1):** "se rechaza el documento completo … tampoco se invalidan los números … El emisor debe corregir el problema y volver a enviar … Puede utilizar el mismo nombre de archivo". **A diferencia de la factura**, una GRE `RECHAZADO` **se corrige y se reenvía con el mismo número**.
 
 **Impacto:**
 - El adaptador `gre` es REST/OAuth2 (no el cliente SOAP).
@@ -254,7 +280,17 @@
 - **64-B "Monto(s) y fecha(s) de vencimiento del pago único o de las cuotas":** obligatorio si es al crédito. Fecha `yyyy-mm-dd`.
 - **Corrección:** NC del catálogo 09, código **13**, para corregir 64-A y 64-B (art. 22.3 c, RS 193-2020 art. 3.2). No anula la factura.
 - **Alcance:** la obligación está en el Anexo 1 (**factura**). En la boleta no se halló una exigencia equivalente (⚠️: no se revisó el Anexo 2 vigente).
-- **❌ Tags UBL** (`cac:PaymentTerms` con `cbc:ID=FormaPago`, `cbc:PaymentMeansID=Contado|Credito|Cuota001…`, `cbc:Amount`, `cbc:PaymentDueDate`): están en la guía XML de la factura y en las reglas de validación (`cpe.sunat.gob.pe`, bloqueado). T5 los fija con el archivo oficial.
+- ✅ (conf. 2026-12-10) **Tags UBL**, según las reglas de validación v2026-11-25 (Factura2_0, ítems 174–177) y `ValidaExprRegFactura-2.0.1.xsl` del 17-11-2026:
+  - `cac:PaymentTerms` con `cbc:ID` = `FormaPago` y **un** `cbc:PaymentMeansID` ∈ `Contado` | `Credito` | `Cuota[0-9]{3}` (ERR-3246, 3461);
+  - con `Credito`: `cbc:Amount` = monto neto pendiente (no mayor que `PayableAmount`, ERR-3265; moneda igual a la del documento, ERR-2071);
+  - cada `CuotaNNN`: `cbc:Amount` y `cbc:PaymentDueDate`, **posterior** a `IssueDate`;
+  - **ERROR desde el 01-01-2022:**
+    - 3244: falta FormaPago;
+    - 3247: `Contado` y `Credito` a la vez;
+    - 3249: `Credito` sin cuotas, si el adquirente tiene RUC;
+    - 3319: la suma de las cuotas ≠ monto pendiente;
+    - 3252: cuota sin `Credito`.
+  - En la **boleta** el validador no exige la forma de pago (`ValidaExprRegBoleta` no la valida).
 - **Impacto:**
   - `ComprobanteEmitido` (de `09`) debe traer la forma de pago y las cuotas (monto y vencimiento).
   - Con P-SUN-22 (sin retenciones ni detracciones), 64-A = importe total pendiente.
@@ -281,8 +317,14 @@
   - "b) Tener, por lo menos, un **nivel de seguridad medio**".
 - **Confirmación vigente:** orientación SUNAT [04. Certificado Digital](https://orientacion.sunat.gob.pe/04-certificado-digital): "Si es persona jurídica, debe contener el RUC de la empresa".
 - **Registro:** el emisor debe registrar en SOL "por lo menos un certificado digital vigente que será usado en la emisión electrónica" (art. 6.3 a.i, [RS 287-2017](https://www.sunat.gob.pe/legislacion/superin/2017/287-2017.pdf)). No se puede verificar por API: se documenta en la pantalla de configuración.
-- ❌ **En qué atributo X.509 va el RUC** (OU, serialNumber o CN): no es normativo; un manual antiguo cita OU (extracto de buscador). Por eso la validación debe buscar el RUC en los atributos del *Subject*.
-- **Impacto:** H-FAC-01.3 pasa de "si el certificado lo incluye" a "**DEBE** contener el RUC del tenant" (§14, P-SUN-34).
+- ✅ (conf. 2026-12-10, manual del programador, may-2021, §3.1) **Requisitos técnicos:**
+  - formato X.509 v3;
+  - clave privada de al menos 1024 bits;
+  - identificar al titular (nombre, apellidos y DNI) y "el número de RUC de la empresa que representa";
+  - "El número de RUC deberá estar consignado en el campo **OU (Organizational Unit)** del atributo Subject Name";
+  - comunicarlo antes a SUNAT ("Actualización de certificado digital" en SOL);
+  - debe estar "vigente y no revocado, ya que el receptor de SUNAT valida estos dos requisitos".
+- **Impacto:** H-FAC-01.3 pasa a "el *Subject* DEBE contener el RUC del tenant en el OU; si no, **se rechaza la carga**" (decisión del usuario, P-SUN-34). Además, se valida X.509 v3 y una clave de al menos 1024 bits.
 
 ## 11. Hechos de ADR-010 (canal directo u OSE) — ✅ VERIFICADO (salvo lo marcado)
 
@@ -291,7 +333,7 @@
 | Para el envío directo hace falta la condición de emisor electrónico | ✅ Por elección (art. 6: indicarlo en SOL, RUC habido y activo, renta de 3.ª categoría) o por designación de SUNAT | RS 287-2017 (art. 6 de la RS 097-2012) |
 | Certificado digital registrado | ✅ Modalidad I: registrar en SOL un certificado vigente y un correo. Modalidad II: autorizar a un PSE | RS 287-2017 art. 6.3 |
 | Homologación | ✅ **Eliminada** para el emisor por elección | RS 287-2017 (considerandos y art. 6) |
-| Usuario SOL secundario | ⚠️ La norma pide "código de usuario y la Clave SOL" (WS-Security). Que sea **secundario** es buena práctica, no exigencia normativa encontrada | Anexo 6, 6.1.2 |
+| Usuario SOL secundario | ✅ (conf. 2026-12-10) "Debe ser una clave de tipo secundaria", con el perfil "Envío de documentos electrónicos - Grandes emisores" | Anexo 6, 6.1.2; manual del programador, may-2021, §2.2 |
 | SUNAT expone SOAP `sendBill`, `sendSummary`, `getStatus` | ✅ (más `sendPack`) | Anexo 6, 6.1.1 |
 | Ambiente beta gratuito | ✅ Sin certificado registrado; credenciales MODDATOS | Orientación "Pautas servicio BETA" |
 | El OSE valida y emite la CDR | ✅ Interfaz `sendBill`/`sendSummary`/`getStatus`, "la dirección será comunicada por el OSE" | RS 117-2017 Anexo B ([anexo C RS 113-2018](https://www.sunat.gob.pe/legislacion/superin/2018/anexoC-113-2018.pdf)) |
@@ -318,11 +360,30 @@
 | 51 Tipo de operación | RS 000048-2026 anexo IX | 01-01-2027 |
 | 61 Documentos relacionados GRE | RS 000108-2026 anexo I ("versión 2.0") | 01-06-2026 |
 
-- ❌ **XSD UBL 2.1, guías XML y "Reglas de validación"** (versiones y fechas): solo en `cpe.sunat.gob.pe/guias-y-manuales` (bloqueado).
+- ✅ (conf. 2026-12-10) **Reglas de validación vigentes:** `AjustesValidacionesCPEv20261125.xlsx` (versión del 25-11-2026) y las XSL `ValidaExprReg*-2.0.1` del 17-11-2026 (`fuentes/`). Incluyen el **Anexo 8 consolidado** (hoja "Catálogos") y la tabla completa de **códigos de retorno**. Versiones exigidas:
+
+  | Documento | `UBLVersionID` | `CustomizationID` |
+  |---|---|---|
+  | Factura, boleta y NC | 2.1 | 2.0 |
+  | RC (`SummaryDocuments`) | 2.0 | 1.1 |
+  | RA (`VoidedDocuments`) | 2.0 | 1.0 |
+
+- ⚠️ (conf. 2026-12-10) **Desde el 01-01-2027:**
+  - las validaciones del IGV aceptan "cambio de tasa de 15 %" (ERR-2993, 3291, 3279, 3504; OBS-4019, 4290, 4310);
+  - el RC agrega el campo "Tasa del IGV" para operaciones gravadas;
+  - se posterga al 01-01-2027 una serie de ajustes antes previstos para el 01-08-2026.
+
+  La norma tributaria que fija la tasa del 15 % **no se revisó**. Impacto: tasas de IGV como datos con vigencia, y RC con tasa por línea (P-SUN-37).
+- ❌ **Paquete XSD UBL 2.1:** sigue pendiente (el `SFS_v-2.6.zip` que se descargó probablemente lo traía, pero ya no está en `fuentes/`).
   - El `XSD.ZIP` enlazado desde la orientación (`contenido.app.sunat.gob.pe`) es de **2015** (era UBL 2.0): **no usar**.
 - **Impacto:** T3 carga los catálogos desde el consolidado oficial que descargues (§13) y deja la fuente y la fecha en `catalogos_sunat`. Los cambios de 2027 (01, 10, 11, 51) no afectan los tipos 01/03/07 del alcance.
 
 ## 13. Pendiente de descarga manual (fuente oficial bloqueada para lectura automática)
+
+**Estado (2026-12-10):** el usuario descargó un primer lote; el índice, con versión, fecha y SHA-256, está en [`fuentes/README.md`](fuentes/README.md) (los binarios no se versionan).
+- Llegaron: el 5 (manual del programador, may-2021), el RC (guía v2, ene-2018) y las guías XML de factura, boleta y NC, que son la **v1.0 de may-2017** y por eso **no** incluyen la forma de pago de 2021.
+- Segundo lote: **2 (reglas de validación v2026-11-25 y XSL del 17-11-2026) y 3 (Anexo 8 consolidado, dentro de esas reglas)**. La hoja "Comunicación de Baja" de las reglas cubre la estructura de la RA.
+- **Siguen pendientes:** 1 (XSD) y 6 (manual GRE). Cada uno se pide en la tarea que lo usa (T3/T5, T9).
 
 Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y dejar en `facturacion/docs/fuentes/` (no versionar si pesan mucho; anotar versión y fecha):
 
@@ -333,7 +394,17 @@ Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y de
 5. **Manual del programador** (composición del usuario WS-Security, códigos de `getStatus`, rangos de error del CDR) (T7).
 6. **Manual de servicios web de la plataforma nueva GRE** (URLs del token, envío y consulta; ambiente de pruebas) (T9).
 
-## 14. Cambios propuestos a la spec (se aplican SOLO tras tu aprobación)
+## 14. Cambios propuestos a la spec (**aplicados el 2026-12-10**)
+
+**Decisiones del usuario (2026-12-10):**
+- se aceptan todas las propuestas;
+- **P-SUN-31:** boletas **solo por RC**;
+- **P-SUN-14b:** la GRE **también** en la venta con despacho;
+- **P-SUN-33:** portal del adquirente = **servicio nuevo**;
+- **P-SUN-34:** sin RUC en el OU → **se rechaza** la carga;
+- **P-SUN-35:** campo `otorgado` en `AnulacionVentaSolicitada`;
+- **P-SUN-36:** retención de **10 años**, sin purga automática;
+- zona horaria `America/Lima`.
 
 - **`requirements.md`:**
   - quitar "PENDIENTE DE VERIFICAR" y citar este documento;
@@ -362,6 +433,7 @@ Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y de
   - **P-SUN-34:** si el RUC no aparece en el *Subject* del certificado, ¿se rechaza la carga (propuesta) o solo se advierte?
   - **P-SUN-35:** ¿Cómo informa Ventas si el comprobante fue **otorgado** (ticket entregado o envío electrónico) para decidir entre baja y NC?
   - **P-SUN-36:** `FAC_RETENCION_ANIOS`: ¿10 por defecto y sin purga automática (propuesta)?
+  - **P-SUN-37** (conf. 2026-12-10): tasa IGV del 15 % desde el 01-01-2027 y "Tasa del IGV" en el RC. ¿A qué operaciones o empresas aplica, y qué spec dueña (ventas o impuestos) la modela? Mientras tanto, `facturacion` toma la tasa del evento y no la fija en el código.
 - **`tasks.md`:** marcar T2.
 
 ## 15. Fuentes (consultadas el 2026-12-10)

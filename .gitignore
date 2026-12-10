@@ -42,3 +42,7 @@ tmp/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Fuentes oficiales descargadas (binarios públicos, ~21 MB): solo se versiona el índice
+docs/fuentes/*
+!docs/fuentes/README.md
