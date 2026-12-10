@@ -7,7 +7,7 @@
 | Archivo | SHA-256 (16) | Versión / fecha | Uso |
 |---|---|---|---|
 | `AjustesValidacionesCPEv20261125.xlsx` | `97f399ecc5899716` | **Reglas de validación CPE v2026-11-25**; incluye el Anexo 8 consolidado (hoja "Catálogos"), los códigos de retorno y el control de cambios | Fuente principal para T3 (catálogos), T5 (UBL y forma de pago) y T7 (códigos del CDR) |
-| `XSL Actualizado al 17112026_2.zip` | `4f47b5a97eaba5f7` | XSL de validación `ValidaExprReg*-2.0.1`, 17-11-2026 | Validación local en T5 (no reemplaza al XSD) |
+| `XSL Actualizado al 17112026_2.zip` | `4f47b5a97eaba5f7` | 16 XSL de validación `ValidaExprReg*` (2.0.1 y 1.x), 17-11-2026; **sin XSD** | Validación local en T5 (no reemplaza al XSD) |
 | `Estructuras.xlsx` | `bc4a041dd38f0be3` | Estructuras SEE-SFS (TXT/JSON) más catálogos | No aplica (SFS); sirve de referencia cruzada de catálogos |
 | `SUNAT_CPE_SSPP_TOKEN_Guia_operacion-Servicios (2)_1 (2).xlsx` | `778ec027486a9246` | Guía de los servicios REST de CPE de servicios públicos (token, envío, consulta) | Confirma la API de seguridad OAuth2 (T9, GRE). **Trae credenciales de ejemplo: no copiarlas** |
 | `Listado de observaciones que migran a Error_0 (1).xlsx` (y su copia `(3)`) | `3f72e791c7afa084` | Lista de OBS que pasan a ERROR | T5 (tratar esas OBS como errores) |
@@ -31,5 +31,5 @@
 | `04. Resumen Diario - Boleta de Venta Electrónica _ ORIENTACION.html` (+ `_files/`) | `2f71351ab32eafec` | Página de orientación guardada | Ya citada en la normativa §2 |
 
 **Aún faltan** (normativa §13; se piden en la tarea que los necesita):
-- paquete XSD UBL 2.1 (T3/T5). El `SFS_v-2.6.zip` que se descargó (unos 94 MB) probablemente lo traía, pero ya no está en esta carpeta;
-- Manual de servicios web de la plataforma nueva GRE (T9).
+- paquete XSD UBL 2.1 (T3/T5). `XSL Actualizado al 17112026_2.zip` solo trae XSL de validación, ningún XSD. Ver normativa §12;
+- Manual de servicios web de la plataforma nueva GRE (T9): no está publicado en `cpe.sunat.gob.pe/guias-y-manuales` (usuario, 2026-12-10).

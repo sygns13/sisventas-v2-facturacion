@@ -29,7 +29,7 @@
 8. **El certificado debe contener el RUC del titular** (definición 2.12). H-FAC-01.3 deja de ser condicional (§10).
 9. **Formato del QR y del hash verificados** (Anexo 6). El valor resumen puede ir fuera del QR (§5).
 10. **(conf. 2026-12-10) El validador ya mide la baja desde la emisión.** El validador SUNAT/OSE vigente (reglas de validación v2026-11-25, **ERR-2957**, en uso desde 2021) rechaza una RA, o una línea del RC con estado 3, si entre la **emisión** y la recepción pasaron más de 7 días. Es más estricto que el texto de la RS 114-2019 (que cuenta desde la CDR). La carga de `reglas_anulacion` usa la base `GENERACION` desde ya (§4.6).
-11. **(conf. 2026-12-10) Desde el 01-01-2027 el validador acepta una tasa IGV del 15 %, y el RC lleva el campo "Tasa del IGV"** (control de cambios del 25-11-2026). La ley que lo sustenta **no se verificó** (⚠️). Las tasas deben tratarse como datos, no como constantes (§12, P-SUN-37).
+11. **(conf. 2026-12-10) Desde el 01-01-2027 el validador acepta una tasa IGV del 15 %, y el RC lleva el campo "Tasa del IGV"** (control de cambios del 25-11-2026). ✅ Es la tasa especial de las MYPE de restaurantes, hoteles y alojamientos turísticos para 2027 (IGV 12 % + IPM 3 %; Ley 32219; orientación SUNAT). Las tasas se tratan como datos con vigencia (§12, P-SUN-37).
 
 ---
 
@@ -373,8 +373,21 @@
   - el RC agrega el campo "Tasa del IGV" para operaciones gravadas;
   - se posterga al 01-01-2027 una serie de ajustes antes previstos para el 01-08-2026.
 
-  La norma tributaria que fija la tasa del 15 % **no se revisó**. Impacto: tasas de IGV como datos con vigencia, y RC con tasa por línea (P-SUN-37).
-- ❌ **Paquete XSD UBL 2.1:** sigue pendiente (el `SFS_v-2.6.zip` que se descargó probablemente lo traía, pero ya no está en `fuentes/`).
+  ✅ (conf. 2026-12-10) Es la tasa especial y temporal de las **MYPE de restaurantes, hoteles y alojamientos turísticos**:
+
+  | Año | IGV | IPM | Tasa aplicable |
+  |---|---|---|---|
+  | 2026 | 8 % | 2,5 % | 10,5 % |
+  | 2027 | 12 % | 3 % | 15 % |
+  | Desde 2028 | — | — | 18 % general |
+
+  Requisitos: ventas ≤ 1 700 UIT y al menos 70 % de los ingresos de esas actividades. Fuentes: [orientación SUNAT](https://orientacion.sunat.gob.pe/reduccion-del-igv-para-restaurantes-hoteles-y-alojamiento-turisticos-1) (consultada el 2026-12-10) y la [Ley 32219](https://busquedas.elperuano.pe/dispositivo/NL/2357993-3).
+
+  Impacto: tasas de IGV como datos con vigencia (`06`, P-IGV-01), y el RC con tasa por línea desde 2027 (P-SUN-37, respondida). Las funciones de restaurante siguen DIFERIDAS.
+- ❌ **Paquete XSD UBL 2.1:** sigue pendiente. `XSL Actualizado al 17112026_2.zip` trae **16 XSL de validación y ningún XSD** (revisado el 2026-12-10). El `SFS_v-2.6.zip` era el facturador SFS.
+  - Opciones para T3/T5: los XSD oficiales de OASIS UBL 2.1 (`Invoice`, `CreditNote`, `DespatchAdvice`) más las extensiones `sac` de SUNAT, o los XSD que trae el SFS (carpeta `sunat_archivos/sfs/XSD`, por verificar).
+  - Para `SummaryDocuments` y `VoidedDocuments` (esquemas propios de SUNAT) hacen falta los XSD de SUNAT.
+  - Mientras tanto, la validación de las XSL oficiales cubre las reglas de negocio de SUNAT.
   - El `XSD.ZIP` enlazado desde la orientación (`contenido.app.sunat.gob.pe`) es de **2015** (era UBL 2.0): **no usar**.
 - **Impacto:** T3 carga los catálogos desde el consolidado oficial que descargues (§13) y deja la fuente y la fecha en `catalogos_sunat`. Los cambios de 2027 (01, 10, 11, 51) no afectan los tipos 01/03/07 del alcance.
 
@@ -383,7 +396,9 @@
 **Estado (2026-12-10):** el usuario descargó un primer lote; el índice, con versión, fecha y SHA-256, está en [`fuentes/README.md`](fuentes/README.md) (los binarios no se versionan).
 - Llegaron: el 5 (manual del programador, may-2021), el RC (guía v2, ene-2018) y las guías XML de factura, boleta y NC, que son la **v1.0 de may-2017** y por eso **no** incluyen la forma de pago de 2021.
 - Segundo lote: **2 (reglas de validación v2026-11-25 y XSL del 17-11-2026) y 3 (Anexo 8 consolidado, dentro de esas reglas)**. La hoja "Comunicación de Baja" de las reglas cubre la estructura de la RA.
-- **Siguen pendientes:** 1 (XSD) y 6 (manual GRE). Cada uno se pide en la tarea que lo usa (T3/T5, T9).
+- **Siguen pendientes:**
+  - 1, XSD (ver §12): se pide en T3/T5;
+  - 6, manual GRE: según el usuario (2026-12-10) **no está publicado en `cpe.sunat.gob.pe/guias-y-manuales`**. T9 fija las URLs con el Anexo 13, la guía oficial del token (§7) y una prueba controlada contra SUNAT. Lo que quede sin fuente oficial se marca NO OFICIAL y lo aprueba el usuario.
 
 Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y dejar en `facturacion/docs/fuentes/` (no versionar si pesan mucho; anotar versión y fecha):
 
@@ -404,7 +419,10 @@ Descargar desde un navegador en `https://cpe.sunat.gob.pe/guias-y-manuales` y de
 - **P-SUN-34:** sin RUC en el OU → **se rechaza** la carga;
 - **P-SUN-35:** campo `otorgado` en `AnulacionVentaSolicitada`;
 - **P-SUN-36:** retención de **10 años**, sin purga automática;
-- zona horaria `America/Lima`.
+- zona horaria `America/Lima` (confirmada);
+- **R65:** plazo de la baja contado desde la emisión (base `GENERACION`, por ERR-2957);
+- **R66:** `09-ventas` actualizada (`otorgado`, forma de pago y cuotas, `GuiaVentaSolicitada`);
+- **R67:** la tasa del 15 % es norma, no decisión del usuario (P-SUN-37).
 
 - **`requirements.md`:**
   - quitar "PENDIENTE DE VERIFICAR" y citar este documento;
